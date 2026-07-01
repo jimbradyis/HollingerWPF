@@ -1,0 +1,280 @@
+﻿<Window x:Class="HollingerWPF.Views.DashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"     
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:local="clr-namespace:HollingerWPF.Converters"
+        mc:Ignorable="d"
+        Title="DashWindow"
+        Width="1000" Height="1000"
+        WindowStartupLocation="CenterScreen"
+        Loaded="DashWindow_Loaded">
+
+    <Window.Resources>
+        <!-- Converters used in XAML -->
+        <local:InverseBooleanConverter x:Key="InverseBooleanConverter" />
+        <local:ParameterConverter x:Key="ParameterConverter" />
+        <!-- We also have BoolToVisibilityConverter defined in Converters\BoolToVisibilityConverter.cs -->
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- row 0: Title -->
+            <RowDefinition Height="Auto"/>
+            <!-- row 1: Subtitle row -->
+            <RowDefinition Height="Auto"/>
+            <!-- row 2: “Select Congress” row -->
+            <RowDefinition Height="20"/>
+            <!-- row 3: Spacer -->
+            <RowDefinition Height="Auto"/>
+            <!-- row 4: Buttons row -->
+            <RowDefinition Height="*"/>
+            <!-- row 5: DataGrid fills remaining space -->
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Title Row (row 0, col 0..1) -->
+        <TextBlock Grid.Row="0" Grid.Column="0"
+                   Text="HollingerBox DashBoard"
+                   FontSize="24"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+
+        <!-- user name + icon in row 0, col 1, on the right side -->
+        <StackPanel Grid.Row="0" Grid.Column="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center">
+            <Image Source="pack://application:,,,/HollingerWPF;component/Resources/person_icon.png"
+                   Width="24" Height="24" Margin="0,0,5,0" />
+            <Label Content="{Binding UserName}">
+                <Label.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Add an Inquiry"
+                                  Click="MenuItem_AddInquiry_Click"/>
+                        <MenuItem Header="Reports"
+                                  Click="MenuItem_Reports_Click"/>
+                        <MenuItem Header="Create Manage Congress"
+                                  Click="MenuItem_ManageCongress_Click"/>
+                    </ContextMenu>
+                </Label.ContextMenu>
+            </Label>
+        </StackPanel>
+
+        <!-- Subtitle Row (row 1) -->
+        <TextBlock Grid.Row="1" Grid.Column="0"
+                   Text="31 Congresses Tracked Starting 87 1961 - 1962 To 117 2021 - 2022"
+                   FontSize="18"
+                   HorizontalAlignment="Left"
+                   VerticalAlignment="Center"
+                   Margin="10,0" />
+
+        <!-- *** Admin Button *** 
+             Placed in row=1, col=1, so it lines up to the right under the user icon.
+             Visible only if IsAdmin = true.
+        -->
+        <Button Grid.Row="1" Grid.Column="1"
+                Content="Admin"
+                Command="{Binding ShowAdminCommand}"
+                HorizontalAlignment="Right"
+                Margin="5"
+                Visibility="{Binding IsAdmin, 
+                    Converter={StaticResource BoolToVisibilityConverter}}"
+                />
+
+        <!-- “Select Congress” Row (row 2) -->
+        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center"
+                    Margin="10,0">
+            <TextBlock Text="Select Congress to track"
+                       FontSize="14"
+                       VerticalAlignment="Center" />
+            <ComboBox x:Name="cboSelectCongress"
+                      ItemsSource="{Binding Congresses}"
+                      DisplayMemberPath="DisplayName"
+                      SelectedItem="{Binding SelectedCongress}"
+                      Width="180" Margin="10,0"
+                      IsEnabled="{Binding SelectAll, Converter={StaticResource InverseBooleanConverter}}"/>
+            <Label x:Name="labSelectedCongress"
+                   Content="{Binding CongressLabelText}"
+                   VerticalAlignment="Center"
+                   Margin="10,0"/>
+            <CheckBox x:Name="chkSelectAll"
+                      Content="Select All"
+                      VerticalAlignment="Center" Margin="10,0"
+                      IsChecked="{Binding SelectAll}"/>
+        </StackPanel>
+
+        <!-- row 3 is just the 20px spacer; no content needed -->
+
+        <!-- Buttons Row (row 4). Visible only if a single congress is selected. -->
+        <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                    Orientation="Horizontal" Margin="10,0"
+                    VerticalAlignment="Center">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Setter Property="Visibility" Value="Visible"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectAll}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding SelectedCongress}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
+            <!-- “New Hollinger Box” button -->
+            <Button Content="New Hollinger Box"
+                    Margin="0,0,10,0"
+                    Command="{Binding NewHollingerBoxCommand, 
+                                      RelativeSource={RelativeSource AncestorType=Window}}"
+                    HorizontalAlignment="Left" />
+        </StackPanel>
+
+        <!-- DataGrid in row 5 -->
+        <DataGrid Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  Margin="10"
+                  ItemsSource="{Binding DashRows}">
+
+            <DataGrid.Columns>
+                <!-- 1) HollingerBox text column -->
+                <DataGridTextColumn Header="Hollinger Box"
+                                   
+                                    Binding="{Binding HollingerBox}"
+                                    IsReadOnly="True"
+                                    CanUserSort="False" />
+
+                <!-- 2) Total column -->
+                <DataGridTemplateColumn Header="Total">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Total}"
+                                    Command="{Binding DataContext.ShowBoxListCommand,
+                                                      RelativeSource={RelativeSource AncestorType=DataGrid}}">
+                                <Button.CommandParameter>
+                                    <MultiBinding Converter="{StaticResource ParameterConverter}">
+                                        <Binding Path="." />
+                                        <Binding>
+                                            <Binding.Source>Total</Binding.Source>
+                                        </Binding>
+                                    </MultiBinding>
+                                </Button.CommandParameter>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- 3) Filling column -->
+                <DataGridTemplateColumn Header="Filling">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Filling}"
+                                    Command="{Binding DataContext.ShowBoxListCommand,
+                                                      RelativeSource={RelativeSource AncestorType=DataGrid}}">
+                                <Button.CommandParameter>
+                                    <MultiBinding Converter="{StaticResource ParameterConverter}">
+                                        <Binding Path="." />
+                                        <Binding>
+                                            <Binding.Source>Filling</Binding.Source>
+                                        </Binding>
+                                    </MultiBinding>
+                                </Button.CommandParameter>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- 4) Adjust column -->
+                <DataGridTemplateColumn Header="Adjust">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Adjust}"
+                                    Command="{Binding DataContext.ShowBoxListCommand,
+                                                      RelativeSource={RelativeSource AncestorType=DataGrid}}">
+                                <Button.CommandParameter>
+                                    <MultiBinding Converter="{StaticResource ParameterConverter}">
+                                        <Binding Path="." />
+                                        <Binding>
+                                            <Binding.Source>Adjust</Binding.Source>
+                                        </Binding>
+                                    </MultiBinding>
+                                </Button.CommandParameter>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- 5) Closed column -->
+                <DataGridTemplateColumn Header="Closed">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Closed}"
+                                    Command="{Binding DataContext.ShowBoxListCommand,
+                                                      RelativeSource={RelativeSource AncestorType=DataGrid}}">
+                                <Button.CommandParameter>
+                                    <MultiBinding Converter="{StaticResource ParameterConverter}">
+                                        <Binding Path="." />
+                                        <Binding>
+                                            <Binding.Source>Closed</Binding.Source>
+                                        </Binding>
+                                    </MultiBinding>
+                                </Button.CommandParameter>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- 6) “Labels / Box Print” column that also shows the 'Closed' number
+                     but calls ShowLabelInventoryCommand -->
+                <DataGridTemplateColumn Header="Labels / Box Print">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <!-- 
+                                This button’s Content is the same rowVm.Closed number.
+                                Clicking calls ShowLabelInventoryCommand 
+                                with the entire row as param.
+                            -->
+                            <Button Content="{Binding Closed}"
+                                    Command="{Binding DataContext.ShowLabelInventoryCommand,
+                                                          RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}">
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- 7) Label Printed -->
+                <DataGridTemplateColumn Header="Label Printed">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding PrintLabels}"
+                                    Command="{Binding DataContext.ShowBoxListCommand,
+                                                      RelativeSource={RelativeSource AncestorType=DataGrid}}">
+                                <Button.CommandParameter>
+                                    <MultiBinding Converter="{StaticResource ParameterConverter}">
+                                        <Binding Path="." />
+                                        <Binding>
+                                            <Binding.Source>Label Printed</Binding.Source>
+                                        </Binding>
+                                    </MultiBinding>
+                                </Button.CommandParameter>
+                            </Button>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

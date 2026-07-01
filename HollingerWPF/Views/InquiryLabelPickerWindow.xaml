@@ -1,0 +1,48 @@
+﻿<Window x:Class="HollingerWPF.Views.InquiryLabelPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Select Inquiry Label"
+        Height="450"
+        Width="500"
+        WindowStartupLocation="CenterOwner"
+        >
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <!-- Only a single row left for the Cancel button -->
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- A DataGrid listing InquiryLabel in column1, BoxCount in column2,
+             read-only, no blank row at bottom, 
+             and double-click triggers row selection/close. -->
+        <DataGrid ItemsSource="{Binding Labels}"
+                  SelectedItem="{Binding SelectedItem}"
+                  AutoGenerateColumns="False"
+                  Margin="0,0,0,10"
+                  IsReadOnly="True"            
+            CanUserAddRows="False"
+            
+            SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  MouseDoubleClick="DataGrid_MouseDoubleClick" 
+                  >
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Inquiry Label"
+                                    Binding="{Binding InquiryLabel}"
+                                    Width="*" />
+                <DataGridTextColumn Header="# Boxes"
+                                    Binding="{Binding BoxCount}"
+                                    Width="Auto" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Only a Cancel button now -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel"
+                    Width="80"
+                    Click="Cancel_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

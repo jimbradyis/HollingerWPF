@@ -1,0 +1,113 @@
+﻿<Window x:Class="HollingerWPF.Views.LoginWindow"
+        Style="{StaticResource MaterialDesignWindow}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:local="clr-namespace:HollingerWPF.Converters"
+
+        mc:Ignorable="d"
+        Title="Login" Height="500" Width="400"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <local:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,5,0,5"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,5,0,10"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Background" Value="LightYellow"/>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Margin" Value="0,5,0,10"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Background" Value="LightYellow"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Text="Archivist Login" 
+                   FontSize="24" 
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,20"/>
+
+        <!-- Username Label and Icon -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <materialDesign:PackIcon Kind="Account" Grid.Column="0" Margin="0,5,5,0"/>
+            <TextBlock Text="Username" VerticalAlignment="Center" Grid.Column="1"/>
+        </Grid>
+
+        <!-- Username Input -->
+        <TextBox Grid.Row="2"
+                 Width="300"
+                 HorizontalAlignment="Center"
+                 Text="{Binding ArchivistLogin, UpdateSourceTrigger=PropertyChanged}"
+                 materialDesign:HintAssist.Hint="Username"/>
+
+        <!-- Password Label and Icon -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <materialDesign:PackIcon Kind="Lock" Grid.Column="0" Margin="0,5,5,0"/>
+            <TextBlock Text="Password" VerticalAlignment="Center" Grid.Column="1"/>
+        </Grid>
+
+        <!-- Password Section -->
+        <Grid Grid.Row="4" Width="300" HorizontalAlignment="Center">
+            <!-- PasswordBox (visible when Show Password is unchecked) -->
+            <PasswordBox x:Name="PasswordBox"
+                         PasswordChanged="PasswordBox_PasswordChanged"
+                         Visibility="{Binding ShowPassword, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=True}"
+                         materialDesign:HintAssist.Hint="Password"/>
+
+            <!-- TextBox (visible when Show Password is checked) -->
+            <TextBox x:Name="PlainTextPasswordBox"
+                     Text="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     Visibility="{Binding ShowPassword, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=False}"
+                     materialDesign:HintAssist.Hint="Password"/>
+        </Grid>
+
+        <!-- Checkboxes -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Center">
+            <CheckBox Content="Remember Me" Margin="5" IsChecked="{Binding RememberMe}"/>
+            <CheckBox Content="Show Password" Margin="5" IsChecked="{Binding ShowPassword}"/>
+        </StackPanel>
+
+        <!-- Error Message -->
+        <TextBlock Grid.Row="6"
+                   Text="{Binding ErrorMessage}" 
+                   Foreground="Red"
+                   HorizontalAlignment="Center"
+                   FontWeight="Bold"/>
+
+        <!-- Login Button -->
+        <Button Grid.Row="7"
+                Content="Login"
+                Width="100"
+                HorizontalAlignment="Center"
+                Margin="0,20,0,0"
+                Command="{Binding LoginCommand}"/>
+    </Grid>
+</Window>

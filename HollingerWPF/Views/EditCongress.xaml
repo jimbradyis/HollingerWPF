@@ -1,0 +1,329 @@
+﻿<Window x:Class="HollingerWPF.Views.EditCongress"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Edit Congress and Inquiries"
+        WindowStartupLocation="Manual"
+        Top="0"
+        Left="0"
+        Height="1000"
+        Width="1500"
+        Loaded="Window_Loaded">
+
+    <Window.Resources>
+        <!-- Compact row, cell, and button styles for a spreadsheet-like view. -->
+        <Style x:Key="CompactDataGridRowStyle" TargetType="DataGridRow">
+            <Setter Property="MinHeight" Value="20"/>
+        </Style>
+
+        <Style x:Key="CompactDataGridCellStyle" TargetType="DataGridCell">
+            <Setter Property="Padding" Value="2,1"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="CompactDataGridStyle" TargetType="DataGrid" 
+               BasedOn="{StaticResource {x:Type DataGrid}}">
+            <Setter Property="RowStyle" Value="{StaticResource CompactDataGridRowStyle}"/>
+            <Setter Property="CellStyle" Value="{StaticResource CompactDataGridCellStyle}"/>
+        </Style>
+
+        <!-- Base button style for compact display (Material Design based). -->
+        <Style x:Key="CompactButtonStyle" TargetType="Button"
+               BasedOn="{StaticResource MaterialDesignFlatButton}">
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="MinHeight" Value="20"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <!-- Simple styling for text, etc. -->
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,5,0,5"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,5,0,10"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Background" Value="LightYellow"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
+                   Text="Edit Congress and Inquiries"
+                   HorizontalAlignment="Center"
+                   FontSize="20"
+                   FontWeight="Bold"
+                   Margin="0,0,0,20"/>
+
+        <!-- Left column: fields for Congress -->
+        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,40,0">
+            <TextBlock Text="Congress No" FontWeight="Bold"/>
+            <TextBox Text="{Binding CongressNo}" Width="150"/>
+
+            <TextBlock Text="Years" FontWeight="Bold"/>
+            <TextBox Text="{Binding Years}" Width="150"/>
+
+            <TextBlock Text="Year Label" FontWeight="Bold"/>
+            <TextBox Text="{Binding YearLabel}" Width="150"/>
+
+            <TextBlock Text="Committee" FontWeight="Bold"/>
+            <TextBox Text="{Binding Committee}" Width="150"/>
+
+            <TextBlock Text="Office of the Clerk" FontWeight="Bold"/>
+            <TextBox Text="{Binding OfficeOfTheClerk}" Width="150"/>
+        </StackPanel>
+
+        <!-- Right column: ScrollViewer with Expanders -->
+        <ScrollViewer Grid.Row="1" Grid.Column="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto">
+            <StackPanel>
+
+                <!-- #1: Commonly Used Inquiries -->
+                <Expander Header="Commonly Used Inquiries" 
+                          IsExpanded="False" Margin="0,0,0,10">
+                    <Border BorderThickness="1" BorderBrush="Gray" Padding="5">
+                        <DataGrid ItemsSource="{Binding ArchivedInquiries}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  Margin="0,5,0,0"
+                                  Style="{StaticResource CompactDataGridStyle}">
+
+                            <DataGrid.Resources>
+                                <Style TargetType="Button" 
+                                       BasedOn="{StaticResource CompactButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActionLabel}" Value="Del">
+                                            <Setter Property="Foreground" Value="DarkRed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ActionLabel}" Value="Add">
+                                            <Setter Property="Foreground" Value="DarkGreen"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.Resources>
+
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ShortName" 
+                                                    Binding="{Binding ShortName}"
+                                                    IsReadOnly="True" 
+                                                    Width="Auto"/>
+                                <DataGridTextColumn Header="LongName"
+                                                    Binding="{Binding LongName}"
+                                                    IsReadOnly="True" 
+                                                    MinWidth="350"/>
+                                <DataGridTextColumn Header="DisplayName"
+                                                    Binding="{Binding YearLabelDescription, Mode=TwoWay}"
+                                                    MinWidth="350"/>
+                                <DataGridTemplateColumn Header="Add/Del">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding ActionLabel}"
+                                                    Command="{Binding ToggleCommand}"
+                                                    Margin="0,0,5,0"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Expander>
+
+                <!-- #2: Inquiries tracked in past Congresses -->
+                <Expander Header="Inquiries tracked in past Congresses"
+                          IsExpanded="False" Margin="0,0,0,10">
+                    <Border BorderThickness="1" BorderBrush="Gray" Padding="5">
+                        <DataGrid ItemsSource="{Binding MultipleCongressInquiries}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  Margin="0,5,0,0"
+                                  Style="{StaticResource CompactDataGridStyle}">
+
+                            <DataGrid.Resources>
+                                <Style TargetType="Button" 
+                                       BasedOn="{StaticResource CompactButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActionLabel}" Value="Del">
+                                            <Setter Property="Foreground" Value="DarkRed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ActionLabel}" Value="Add">
+                                            <Setter Property="Foreground" Value="DarkGreen"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.Resources>
+
+                            <DataGrid.Columns>
+                                <!-- Normal columns for shortName, longName, displayName, 'Del' -->
+                                <DataGridTextColumn Header="ShortName" 
+                                                    Binding="{Binding ShortName}"
+                                                    IsReadOnly="True" 
+                                                    Width="Auto"/>
+                                <DataGridTextColumn Header="LongName"
+                                                    Binding="{Binding LongName}"
+                                                    IsReadOnly="True" 
+                                                    MinWidth="350"/>
+                                <DataGridTextColumn Header="DisplayName"
+                                                    Binding="{Binding YearLabelDescription, Mode=TwoWay}"
+                                                    MinWidth="350"/>
+
+                                <DataGridTemplateColumn Header="Action">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding ActionLabel}"
+                                                    Command="{Binding ToggleCommand}"
+                                                    Margin="0,0,5,0"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- NEW EXTRA COLUMN with the 3 buttons in its header: -->
+                                <DataGridTemplateColumn Header=" ">
+                                    <!-- This custom header template shows the three buttons. -->
+                                    <DataGridTemplateColumn.HeaderTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Content="Individuals"
+                                                        Click="IndividualsButton_Click"
+                                                        Margin="0,0,5,0"/>
+                                                <Button Content="Subcommittees"
+                                                        Click="SubcommitteesButton_Click"
+                                                        Margin="0,0,5,0"/>
+                                                <Button Content="Other"
+                                                        Click="OtherButton_Click"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.HeaderTemplate>
+
+                                    <!-- The column's cells are basically empty or dummy content. -->
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Expander>
+
+                <!-- #3: New Inquiries Created for this Congress -->
+                <Expander Header="New Inquiries Created for this Congress"
+                          IsExpanded="False" Margin="0,0,0,10">
+                    <Border BorderThickness="1" BorderBrush="Gray" Padding="5">
+                        <DataGrid ItemsSource="{Binding SingleCongressInquiries}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  Margin="0,5,0,0"
+                                  Style="{StaticResource CompactDataGridStyle}">
+
+                            <DataGrid.Resources>
+                                <Style TargetType="Button" 
+                                       BasedOn="{StaticResource CompactButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActionLabel}" Value="Del">
+                                            <Setter Property="Foreground" Value="DarkRed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ActionLabel}" Value="Add">
+                                            <Setter Property="Foreground" Value="DarkGreen"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.Resources>
+
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ShortName"
+                                                    Binding="{Binding ShortName}"
+                                                    IsReadOnly="False"
+                                                    Width="Auto"/>
+                                <DataGridTextColumn Header="LongName"
+                                                    Binding="{Binding LongName}"
+                                                    IsReadOnly="False"
+                                                    MinWidth="350"/>
+                                <DataGridTextColumn Header="DisplayName"
+                                                    Binding="{Binding YearLabelDescription, Mode=TwoWay}"
+                                                    MinWidth="350"
+                                                    IsReadOnly="False"/>
+                                <DataGridTemplateColumn Header="Action">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding ActionLabel}"
+                                                    Command="{Binding ToggleCommand}"
+                                                    Margin="0,0,5,0"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Expander>
+
+                <!-- #4: Read-only union of everything attached to this Congress -->
+                <Expander Header="{Binding InquiriesForTitle}"
+                          IsExpanded="False">
+                    <Border BorderThickness="1" BorderBrush="Gray" Padding="5">
+                        <DataGrid ItemsSource="{Binding SelectedInquiries}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  Margin="0,5,0,0"
+                                  Style="{StaticResource CompactDataGridStyle}">
+
+                            <DataGrid.Resources>
+                                <Style TargetType="Button" 
+                                       BasedOn="{StaticResource CompactButtonStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ActionLabel}" Value="Del">
+                                            <Setter Property="Foreground" Value="DarkRed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ActionLabel}" Value="Add">
+                                            <Setter Property="Foreground" Value="DarkGreen"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.Resources>
+
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ShortName"
+                                                    Binding="{Binding ShortName}"
+                                                    Width="Auto"/>
+                                <DataGridTextColumn Header="LongName"
+                                                    Binding="{Binding LongName}"
+                                                    MinWidth="350"/>
+                                <DataGridTextColumn Header="InquiryLabel"
+                                                    Binding="{Binding InquiryLabel}"
+                                                    MinWidth="350"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Expander>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Row 2: Buttons at bottom -->
+        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,20,0,0">
+            <Button Content="Save"
+                    Command="{Binding SaveCommand}"
+                    Width="80" Margin="0,0,10,0"/>
+            <Button Content="Cancel"
+                    Width="80"
+                    Click="Cancel_Click"/>
+        </StackPanel>
+
+    </Grid>
+</Window>

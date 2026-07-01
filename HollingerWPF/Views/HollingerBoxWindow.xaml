@@ -1,0 +1,212 @@
+﻿<Window x:Class="HollingerWPF.Views.HollingerBoxWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Hollinger Box"
+        Width="1200" Height="700"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Background" Value="LightYellow"/>
+        </Style>
+            
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <!-- row 0: top buttons -->
+            <RowDefinition Height="Auto" />
+            <!-- row 1: **new** row for HASCKey/HollingerBoxKey -->
+            <RowDefinition Height="Auto" />
+            <!-- row 2: existing info row (Inquiry / Subcommittee, etc.) -->
+            <RowDefinition Height="*"    />
+            <!-- row 3: tabs + docs -->
+        </Grid.RowDefinitions>
+
+        <!-- Top Buttons Bar -->
+        <StackPanel Orientation="Horizontal" Grid.Row="0">
+            <Button Content="Box Print"
+                    Command="{Binding BoxPrintCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    Margin="0,0,10,0"/>
+            <Button Content="Save"
+                    Command="{Binding SaveCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    Margin="0,0,10,0"/>
+            <Button Content="New"
+                    Command="{Binding NewCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    Margin="0,0,10,0"/>
+            <Button Content="Delete"
+                    Command="{Binding DeleteCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    Margin="0,0,20,0"/>
+
+            <!-- Navigation Buttons -->
+            <Button Content="First"
+                    Command="{Binding FirstCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    Margin="0,0,10,0"/>
+            <Button Content="Previous"
+                    Command="{Binding PreviousCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    Margin="0,0,10,0"/>
+            <Button Content="Next"
+                    Command="{Binding NextCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    Margin="0,0,10,0"/>
+            <Button Content="Last"
+                    Command="{Binding LastCommand}"
+                    Style="{StaticResource MaterialDesignRaisedButton}"
+                    Margin="0,0,10,0"/>
+        </StackPanel>
+
+        <!-- Row 1: Display HASCKey and HollingerBoxKey (read-only) -->
+        <Grid Grid.Row="1" Margin="0,5,0,5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left side: HASCKey -->
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="HASCKey:" 
+                   FontWeight="Bold"
+                   Margin="0,0,5,0" 
+                   VerticalAlignment="Center" />
+                <TextBlock Text="{Binding CurrentBox.Hasckey}"
+                   VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Right side: HollingerBoxKey -->
+            <StackPanel Grid.Column="1" 
+                Orientation="Horizontal"
+                Margin="40,0,0,0">
+                <TextBlock Text="Hollinger Box Number:"
+                   FontWeight="Bold"
+                   Margin="0,0,5,0"
+                   VerticalAlignment="Center" />
+                <TextBlock Text="{Binding CurrentBox.HollingerBoxKey}"
+                   VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+        
+        <!-- Info Row -->
+        <Grid Grid.Row="2" Margin="0,10,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto" MinWidth="80"/>
+                <ColumnDefinition Width="Auto" MinWidth="80"/>
+                <ColumnDefinition Width="Auto" MinWidth="200"/>
+                <ColumnDefinition Width="Auto" MinWidth="150"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- We REMOVED the old InquiryCongress combo here -->
+
+            <!-- For demonstration, let's put a label describing which InquiryCongress we are on -->
+            <!-- or remove it entirely. Example below: -->
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Inquiry / Subcommittee:"
+               VerticalAlignment="Center"
+               FontWeight="Bold"
+               Margin="0,0,5,0"/>
+                <!-- Bind directly to CurrentBox.InquiryCongress.InquiryLabel -->
+                <TextBlock Text="{Binding CurrentBox.InquiryCongress.InquiryLabel}"
+               VerticalAlignment="Center"/>
+            </StackPanel>
+
+
+            <!-- Classified & Printed CheckBoxes, Status Combo -->
+            <StackPanel Orientation="Horizontal" Grid.Column="2" Margin="20,0">
+                <CheckBox IsChecked="{Binding Classified}" 
+                          Content="Classified"
+                          VerticalAlignment="Center"
+                          Margin="0,0,10,0"/>
+                <CheckBox IsChecked="{Binding Printed}" 
+                          Content="Printed"
+                          VerticalAlignment="Center"
+                          IsEnabled="{Binding CanChangePrinted}"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Grid.Column="3" VerticalAlignment="Center">
+                <TextBlock Text="Status:" FontWeight="Bold" Margin="0,0,5,0"/>
+                <ComboBox ItemsSource="{Binding AvailableStatusOptions}"
+                          SelectedItem="{Binding CurrentStatus}"
+                          Width="100"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="4">
+                <TextBlock Text="{Binding BoxesDisplay}" FontWeight="Bold"/>
+                <TextBlock Text="{Binding PositionDisplay}" FontWeight="Bold"/>
+
+            </StackPanel>
+        </Grid>
+
+        <!-- Tabs and Docs section -->
+        <DockPanel Grid.Row="3">
+            <TabControl DockPanel.Dock="Top" Width="300">
+                <TabItem Header="Notes">
+                    <TextBox Text="{Binding Note}"
+                             AcceptsReturn="True"
+                             VerticalScrollBarVisibility="Auto"
+                             IsReadOnly="{Binding IsReadOnly}"/>
+                </TabItem>
+                <TabItem Header="Box Label">
+                    <StackPanel Margin="10">
+                        <TextBlock Text="Line1:"/>
+                        <TextBox Text="{Binding Label1}" 
+                                 IsReadOnly="{Binding IsReadOnly}" 
+                                 Margin="0,0,0,10"/>
+                        <TextBlock Text="Line2:"/>
+                        <TextBox Text="{Binding Label2}" 
+                                 IsReadOnly="{Binding IsReadOnly}" 
+                                 Margin="0,0,0,10"/>
+                        <TextBlock Text="Line3:"/>
+                        <TextBox Text="{Binding Label3}" 
+                                 IsReadOnly="{Binding IsReadOnly}" 
+                                 Margin="0,0,0,10"/>
+                        <TextBlock Text="Line4:"/>
+                        <TextBox Text="{Binding Label4}" 
+                                 IsReadOnly="{Binding IsReadOnly}" 
+                                 Margin="0,0,0,10"/>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
+
+            <StackPanel Margin="10" DockPanel.Dock="Bottom">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <!-- New Doc is only enabled if we can add docs -->
+                    <Button Content="New Doc"
+                            Command="{Binding AddDocCommand}"
+                            IsEnabled="{Binding CanEditDocs}"
+                            Margin="0,0,10,0"/>
+                    <Button Content="Delete Doc"
+                            Command="{Binding DeleteDocCommand}"
+                            IsEnabled="{Binding CanEditDocs}"/>
+                </StackPanel>
+                <DataGrid ItemsSource="{Binding Docs}"
+                          SelectedItem="{Binding SelectedDoc}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="{Binding IsDocsReadOnly}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Document Description"
+                                            Binding="{Binding DocDescrip}"
+                                            Width="*"/>
+                        <DataGridTextColumn Header="Archivist Login"
+                                            Binding="{Binding Archivist.ArchivistLogin}"
+                                            IsReadOnly="True" 
+                                            Width="Auto"/>
+                        <DataGridTextColumn Header="Doc Id"
+                                            Binding="{Binding Id}"
+                                            IsReadOnly="True"
+                                            Width="Auto"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

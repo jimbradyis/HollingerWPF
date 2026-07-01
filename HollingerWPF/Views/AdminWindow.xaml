@@ -1,0 +1,207 @@
+﻿<Window x:Class="HollingerWPF.Views.AdminWindow"
+        Style="{StaticResource MaterialDesignWindow}"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        mc:Ignorable="d"
+        Title="AdminWindow"
+        Width="1200"
+        Height="800"
+        WindowStartupLocation="CenterOwner"
+        Loaded="AdminWindow_Loaded">
+
+    <Grid>
+        <!-- Single TabControl, tab strip on the left, content on the right. -->
+        <TabControl BorderThickness="2"
+                    Background="Transparent"
+                    TabStripPlacement="Left">
+
+            <!-- A custom ControlTemplate so we can put the tab strip in col=0 and tab content in col=1 -->
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid KeyboardNavigation.TabNavigation="Local">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- The TabPanel is pinned in col=0 -->
+                        <TabPanel x:Name="HeaderPanel"
+                                  Grid.Column="0"
+                                  Margin="5"
+                                  IsItemsHost="True"
+                                  Background="{TemplateBinding Background}"
+                                  KeyboardNavigation.TabIndex="1"/>
+
+                        <!-- Right side is a grid with 2 rows: row 0 -> "Welcome", row 1 -> tab content -->
+                        <Grid Grid.Column="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- ContentPresenter for whichever tab is selected. -->
+                            <Border x:Name="ContentBorder" Grid.Row="1">
+                                <ContentPresenter x:Name="PART_SelectedContentHost"
+                                                  Margin="10"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                                  ContentSource="SelectedContent"/>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
+
+            <!-- Style each tab item. Just for a vertical icon + label. -->
+            <TabControl.ItemContainerStyle>
+                <Style TargetType="TabItem">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="TabBorder"
+                                        Width="100"
+                                        Height="110"
+                                        Margin="0,0,0,10"
+                                        Background="{TemplateBinding Background}">
+                                    <ContentPresenter x:Name="ContentSite"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Center"
+                                                      ContentSource="Header"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Background" Value="LightBlue"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Background" Value="LightBlue"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="Background" Value="White"/>
+                </Style>
+            </TabControl.ItemContainerStyle>
+
+            <!-- TAB 1: Congress -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Vertical">
+                        <Image Source="pack://application:,,,/HollingerWPF;component/Resources/noun-congress-53868.png"
+                               Width="90" Height="90"/>
+                        <TextBlock Text="Congress"
+                                   Margin="15,0,0,0"/>
+                    </StackPanel>
+                </TabItem.Header>
+
+                <!-- Content: The Congress Tab UI -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <!-- Removed the first row with the two buttons -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- row 0: "Create Congress" button -->
+                        <RowDefinition Height="*"/>
+                        <!-- row 1: The DataGrid -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Row 0: Only the "Create Congress" button remains -->
+                    <StackPanel Orientation="Horizontal"
+                                Grid.Row="0"
+                                Margin="0,0,0,10">
+                        <!-- Button to add new Congress record -->
+                        <Button x:Name="btnAddCongress"
+                                Click="btnAddCongress_Click">
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Create Congress" Margin="0,0,10,0" />
+                                <Image Source="pack://application:,,,/HollingerWPF;component/Resources/noun-add-new-1970221-FFFFFF.png"
+                                       Width="20"
+                                       Height="20" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Row 1: The DataGrid listing Congress records -->
+                    <DataGrid x:Name="dgCongress"
+                              Grid.Row="1"
+                              ItemsSource="{Binding AdminCongress.CongressList}"
+                              Visibility="{Binding AdminCongress.IsCongressGridVisible, Converter={StaticResource BoolToVisibilityConverter}}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              IsReadOnly="True"
+                              Margin="0,0,0,10"
+                              RowEditEnding="dgCongress_RowEditEnding">
+
+                        <DataGrid.Columns>
+                            <!-- Edit button column -->
+                            <DataGridTemplateColumn Header="Edit" Width="60">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Tag="{Binding}"
+                                                Click="EditButton_Click"
+                                                ToolTip="Edit"
+                                                Padding="3"
+                                                BorderThickness="0"
+                                                Background="Transparent">
+                                            <!-- Replace the text with an Image control -->
+                                            <Image Source="pack://application:,,,/HollingerWPF;component/Resources/noun-edit-1978712.png"
+                                                   Width="16" Height="16" />
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="CongressNo" Binding="{Binding CongressNo}" Width="Auto"/>
+                            <DataGridTextColumn Header="Years" Binding="{Binding Years}" Width="*"/>
+                            <DataGridTextColumn Header="YearLabel" Binding="{Binding YearLabel}" Width="*"/>
+                            <DataGridTextColumn Header="Committee" Binding="{Binding Committee}" Width="*"/>
+                            <DataGridTextColumn Header="OfficeOfTheClerk" Binding="{Binding OfficeOfTheClerk}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 2: Inquiry -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Vertical">
+                        <Image Source="pack://application:,,,/HollingerWPF;component/Resources/noun-investigation-7190221.png"
+                               Width="90" Height="80"/>
+                        <TextBlock Text="Inquiry"
+                                   Margin="25,0,0,0"/>
+                    </StackPanel>
+                </TabItem.Header>
+
+                <Grid>
+                    <TextBlock Text="(Future Inquiry &amp; InquiryCongress CRUD UI)"
+                               FontSize="16"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 3: Archivists -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Vertical">
+                        <Image Source="pack://application:,,,/HollingerWPF;component/Resources/noun-community-5590267.png"
+                               Width="90" Height="90"/>
+                        <TextBlock Text="Archivists"
+                                   Margin="15,-15,0,0"/>
+                    </StackPanel>
+                </TabItem.Header>
+
+                <Grid>
+                    <TextBlock Text="(Future Archivists CRUD UI)"
+                               FontSize="16"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+</Window>

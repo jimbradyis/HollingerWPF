@@ -1,0 +1,112 @@
+﻿<Window x:Class="HollingerWPF.Views.AddCongress"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Add New Congress"
+        Height="500" Width="500"
+        WindowStartupLocation="CenterOwner"
+        Loaded="Window_Loaded"
+        Style="{StaticResource MaterialDesignWindow}">
+
+    <!-- Resources section: you can add or edit as needed. -->
+    <Window.Resources>
+        <!-- Example: basic styles, converters, etc. -->
+        <Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,5,0,5"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,5,0,10"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Background" Value="LightYellow"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
+        <!-- 
+            Define two row definitions:
+            Row 0: Will hold the text fields (StackPanel)
+            Row 1: Will hold the buttons (Save, Cancel, Fill-in, Clear).
+        -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <!-- If you want extra space/filler, you can add more rows. -->
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+            <TextBlock Text="Step 1: Create New Congress" 
+             FontSize="24" 
+             HorizontalAlignment="Center"
+             Margin="0,0,0,20"/>
+
+        </StackPanel>
+            <!-- 
+            Row 1: A vertical StackPanel holding labels and textboxes 
+            bound to your ViewModel properties: 
+            CongressNo, Years, YearLabel, Committee, OfficeOfTheClerk.
+        -->
+        <StackPanel Orientation="Vertical" Grid.Row="1" HorizontalAlignment="Left">
+            <!-- CongressNo -->
+            <TextBlock Text="Congress No" FontWeight="Bold"/>
+            <TextBox Text="{Binding CongressNo, UpdateSourceTrigger=PropertyChanged}"
+                     Width="200" HorizontalAlignment="Left"/>
+
+            <!-- Years -->
+            <TextBlock Text="Years" FontWeight="Bold"/>
+            <TextBox Text="{Binding Years, UpdateSourceTrigger=PropertyChanged}"
+                     Width="200" HorizontalAlignment="Left"/>
+
+            <!-- YearLabel -->
+            <TextBlock Text="Year Label" FontWeight="Bold"/>
+            <TextBox Text="{Binding YearLabel, UpdateSourceTrigger=PropertyChanged}"
+                     Width="200" HorizontalAlignment="Left"/>
+
+            <!-- Committee -->
+            <TextBlock Text="Committee" FontWeight="Bold"/>
+            <TextBox Text="{Binding Committee, UpdateSourceTrigger=PropertyChanged}"
+                     Width="200" HorizontalAlignment="Left"/>
+
+            <!-- OfficeOfTheClerk -->
+            <TextBlock Text="Office Of The Clerk" FontWeight="Bold"/>
+            <TextBox Text="{Binding OfficeOfTheClerk, UpdateSourceTrigger=PropertyChanged}"
+                     Width="200" HorizontalAlignment="Left"/>
+        </StackPanel>
+
+        <!-- 
+            Row 1: A horizontal StackPanel with buttons:
+            1) Save   2) Cancel   3) Fill-in (radio)   4) Clear (radio).
+        -->
+        <StackPanel Orientation="Horizontal" Grid.Row="2"
+                    HorizontalAlignment="Left"
+                    Margin="0,20,0,0">
+            <!-- Save button, bound to SaveCommand in the VM -->
+            <Button Content="Save"
+                    Width="80"
+                    Margin="0,0,10,0"
+                    Command="{Binding SaveCommand}"/>
+
+            <!-- Cancel button calls code-behind event to close DialogResult=false -->
+            <Button Content="Cancel"
+                    Width="80"
+                    Margin="0,0,10,0"
+                    Click="Cancel_Click"/>
+
+            <!-- Fill-in radio button. 
+                 When checked, calls the FillinCommand in your ViewModel. -->
+            <RadioButton Content="Fill-in"
+                         Width="80"
+                         GroupName="OptionGroup"
+                         IsChecked="True"
+                         Command="{Binding FillinCommand}"
+                         Margin="10,0,5,0"/>
+
+            <!-- Clear radio button. 
+                 When checked, calls the ClearCommand in your ViewModel. -->
+            <RadioButton Content="Clear"
+                         Width="80"
+                         GroupName="OptionGroup"
+                         Command="{Binding ClearCommand}"/>
+        </StackPanel>
+    </Grid>
+</Window>
